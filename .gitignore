@@ -1,0 +1,22 @@
+# Virtual environment directories:
+venv/
+
+# IDE configuration files:
+.vscode/
+
+# Database files:
+database/STATE-OF-THE-ART-nnUNet-method.md
+database/script_acdc_visu.ipynb
+database/MANDATORY_CITATION.md
+database/LICENSE_TERMS.md
+database/training/
+database/testing/
+database/output/
+database/metrics/
+
+
+# Troep:
+__pycache__/
+
+# Weights and Biases
+wandb/

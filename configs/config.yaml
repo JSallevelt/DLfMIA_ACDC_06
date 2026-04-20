@@ -1,0 +1,89 @@
+mode: run         # train or run
+task: classification  # segmentation or classification
+
+segmentation:
+  model:
+    name: final_model
+    type: unet3d
+    in_channels: 1
+    out_channels: 4
+    channels: [16, 32, 64, 128, 256]
+    strides: [2, 2, 2, 2]
+
+  training:
+    learning_rate: 0.0001
+    weight_decay: 0.00001
+    epochs: 250
+    batch_size: 16
+    train_val_split: 0.8
+    loss_function: DiceCELoss
+
+  data:
+    image_size: [256, 256, 16]
+    training_dir: ./database/training
+    inference_dir: ./database/testing
+    output_dir: ./database/output/segmentation
+    save_model_dir: ./database/models/segmentation
+
+  augmentation:
+    use_augmentation: true
+    augmentation_version: improved   # "baseline" of "improved"
+
+    # Baseline augmentation settings
+    prob_augmentation: 0.3333
+    rot_range: 0.785398   # pi/4
+    zoom_range: [0.9, 1.1]
+
+    # Improved augmentation: probabilities
+    p_flip: 0.5
+    p_noise: 0.2
+    p_blur: 0.15
+    p_scale_intensity: 0.3
+    p_shift_intensity: 0.3
+    p_adjust_contrast: 0.2
+    p_biasfield: 0.15
+    p_affine: 0.3
+
+    # Improved augmentation: parameters
+    noise_std: 0.01
+    blur_sigma: [0.5, 1.0]
+    scale_intensity_factor: 0.1
+    shift_intensity_offset: 0.1
+    contrast_gamma: [0.9, 1.1]
+    biasfield_coeff_range: [0.0, 0.1]
+
+    # Use affine instead of separate rotate + zoom
+    use_affine: true
+    affine_rotate_range: [0.15, 0.15, 0.15]
+    affine_scale_range: [0.1, 0.1, 0.1]
+    affine_translate_range: [10, 10, 2]
+
+  wandb:
+    project: ACDC-segmentation
+    run_name: segmentation_3dUNet_final_250_epochs
+
+classification:
+  model:
+    name: baseline_classification
+    type: Random Forest Classifier
+    n_estimators: 1000
+    max_depth: 20
+    min_samples_split: 2
+    min_samples_leaf: 5
+    random_state: 42
+    n_jobs: -1
+
+  training:
+    train_val_split: 1.0
+
+  data:    
+    training_dir: ./database/training
+    testing_dir: ./database/testing
+    inference_dir: ./database/output/segmentation/final_model
+    output_dir: ./database/output/classification
+
+    save_model_dir: ./database/models/classification
+
+  wandb:
+    project: ACDC-classification
+    run_name: classification_baseline
